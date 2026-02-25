@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { useTheme } from "@/components/theme-provider";
 import { useWallet } from "@/components/wallet-provider";
 import { TrendingUp, BarChart3, Home, Sun, Moon, Wallet, LogOut } from "lucide-react";
-import { SiX } from "react-icons/si";
+import { SiX, SiGithub } from "react-icons/si";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -99,14 +99,24 @@ export function Navbar() {
 
           <div className="flex items-center gap-2">
             <a
+              href="https://github.com/CreatorRIse/CreatorRise"
+              target="_blank"
+              rel="noopener noreferrer"
+              data-testid="nav-link-github"
+              className="hidden sm:flex items-center justify-center h-10 w-10 rounded-md hover:bg-accent transition-colors"
+              title="View on GitHub"
+            >
+              <SiGithub className="h-6 w-6" />
+            </a>
+            <a
               href="https://x.com/CreatorRise_"
               target="_blank"
               rel="noopener noreferrer"
               data-testid="nav-link-x"
-              className="hidden sm:flex items-center justify-center h-8 w-8 rounded-md hover:bg-accent transition-colors"
+              className="hidden sm:flex items-center justify-center h-10 w-10 rounded-md hover:bg-accent transition-colors"
               title="Follow @CreatorRise_ on X"
             >
-              <SiX className="h-4 w-4" />
+              <SiX className="h-6 w-6" />
             </a>
             <Button
               size="icon"

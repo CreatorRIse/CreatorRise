@@ -305,89 +305,362 @@ function getProjectFiles(projectRoot: string): string[] {
 
   walk(projectRoot, "");
 
-  const readmePath = path.join(projectRoot, "README.md");
-  if (!fs.existsSync(readmePath)) {
-    fs.writeFileSync(readmePath, generateReadme());
-    files.push("README.md");
-  } else if (!files.includes("README.md")) {
-    files.push("README.md");
+  const generatedFiles: Record<string, () => string> = {
+    "README.md": generateReadme,
+    "LICENSE": generateLicense,
+    "CONTRIBUTING.md": generateContributing,
+    ".gitignore": generateGitignore,
+  };
+
+  for (const [fileName, generator] of Object.entries(generatedFiles)) {
+    const filePath = path.join(projectRoot, fileName);
+    fs.writeFileSync(filePath, generator());
+    if (!files.includes(fileName)) {
+      files.push(fileName);
+    }
   }
 
-  const gitignorePath = path.join(projectRoot, ".gitignore");
-  if (!fs.existsSync(gitignorePath)) {
-    fs.writeFileSync(gitignorePath, "node_modules/\ndist/\n.cache/\n.env\n");
-    files.push(".gitignore");
+  const envExample = `DATABASE_URL=postgresql://user:password@localhost:5432/creatorrise\nSESSION_SECRET=your-secret-key-here\n`;
+  fs.writeFileSync(path.join(projectRoot, ".env.example"), envExample);
+  if (!files.includes(".env.example")) {
+    files.push(".env.example");
   }
 
   return files;
 }
 
 function generateReadme(): string {
-  return `# CreatorRise
+  return `<div align="center">
 
-**Invest in your favorite creators like stocks. Powered by Solana.**
+# CreatorRise
 
-CreatorRise is a platform where everyday fans can invest in emerging social media creators, streamers, and influencers — like buying stocks, but for the creator economy. Fast, low-cost, and transparent transactions powered by the Solana blockchain.
+### Invest in Your Favorite Creators Like Stocks
 
-## Features
+[![Solana](https://img.shields.io/badge/Solana-Mainnet-9945FF?style=for-the-badge&logo=solana&logoColor=white)](https://solana.com)
+[![React](https://img.shields.io/badge/React-18-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://react.dev)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://typescriptlang.org)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)](https://postgresql.org)
+[![License: MIT](https://img.shields.io/badge/License-MIT-22C55E?style=for-the-badge)](LICENSE)
 
-- **Creator Marketplace** — Browse and discover trending creators across YouTube, Kick, Twitch, and more
-- **Real-Time Pricing** — Live price charts and market data for each creator
-- **Solana Investments** — Connect your Phantom wallet and invest real SOL in creator shares
-- **Trending Dashboard** — See top gainers with mini price charts
-- **Dark/Light Mode** — Sleek fintech-inspired UI with theme toggle
+**CreatorRise** is a next-generation platform where fans can invest in emerging social media creators, streamers, and influencers — like buying stocks, but for the creator economy. Powered by the Solana blockchain for fast, low-cost, and fully transparent transactions.
+
+[Live Demo](https://creatorrise.replit.app) &bull; [Report Bug](https://github.com/CreatorRIse/CreatorRise/issues) &bull; [Request Feature](https://github.com/CreatorRIse/CreatorRise/issues)
+
+---
+
+</div>
+
+## Overview
+
+CreatorRise brings the stock market experience to the creator economy. Users can browse a curated marketplace of top creators, view real-time price charts, and make investments using SOL directly from their Phantom wallet. Every transaction is signed and settled on Solana mainnet.
+
+## Key Features
+
+| Feature | Description |
+|:--------|:------------|
+| **Creator Marketplace** | Browse, search, and filter creators across YouTube, Kick, Twitch, and more |
+| **Real-Time Price Charts** | Interactive price history charts with 24h and 7d performance indicators |
+| **Phantom Wallet Integration** | Connect your Phantom wallet to sign and send real SOL transactions |
+| **Solana Mainnet** | All investments are processed on Solana mainnet with ~$0.001 transaction fees |
+| **Trending Dashboard** | Live leaderboard of top-gaining creators with mini sparkline charts |
+| **Investment Activity Feed** | View recent investments and market activity on each creator's page |
+| **Dark / Light Mode** | Polished fintech UI with full theme support |
+| **Responsive Design** | Fully optimized for desktop, tablet, and mobile |
 
 ## Tech Stack
 
-- **Frontend**: React + TypeScript + Vite + Tailwind CSS + shadcn/ui
-- **Backend**: Express.js + Drizzle ORM + PostgreSQL
-- **Blockchain**: Solana (via @solana/web3.js + Phantom Wallet)
-- **Routing**: wouter
-- **Data Fetching**: TanStack Query
+<table>
+<tr>
+<td align="center" width="140"><strong>Frontend</strong></td>
+<td>React 18 &bull; TypeScript &bull; Vite &bull; Tailwind CSS &bull; shadcn/ui &bull; Recharts &bull; wouter &bull; TanStack Query</td>
+</tr>
+<tr>
+<td align="center" width="140"><strong>Backend</strong></td>
+<td>Node.js &bull; Express.js &bull; Drizzle ORM &bull; PostgreSQL</td>
+</tr>
+<tr>
+<td align="center" width="140"><strong>Blockchain</strong></td>
+<td>Solana (mainnet-beta) &bull; @solana/web3.js &bull; Phantom Wallet</td>
+</tr>
+<tr>
+<td align="center" width="140"><strong>DevOps</strong></td>
+<td>Replit &bull; GitHub Actions (CI) &bull; Nix</td>
+</tr>
+</table>
 
 ## Featured Creators
 
-| Creator | Platform | Category |
-|---------|----------|----------|
-| Clavicular | Kick | Streaming |
-| MrBeast | YouTube | Entertainment |
-| Adin Ross | Kick | Streaming |
-| JasonTheWeen | YouTube | Content |
-| Kai Cenat | Twitch | Streaming |
-| IShowSpeed | YouTube | Entertainment |
+| Creator | Platform | Category | Status |
+|:--------|:---------|:---------|:-------|
+| Clavicular | Kick | Streaming | Live |
+| MrBeast | YouTube | Entertainment | Live |
+| Adin Ross | Kick | Streaming | Live |
+| JasonTheWeen | YouTube | Content | Live |
+| Kai Cenat | Twitch | Streaming | Live |
+| IShowSpeed | YouTube | Entertainment | Live |
+| Pokimane | Twitch | Gaming | Coming Soon |
+| xQc | Twitch | Streaming | Coming Soon |
+| Valkyrae | YouTube | Gaming | Coming Soon |
+| Dream | YouTube | Gaming | Coming Soon |
+
+## Architecture
+
+\`\`\`
+creatorrise/
+\u251C\u2500\u2500 client/                  # React frontend
+\u2502   \u251C\u2500\u2500 src/
+\u2502   \u2502   \u251C\u2500\u2500 components/      # Reusable UI components
+\u2502   \u2502   \u2502   \u251C\u2500\u2500 ui/          # shadcn/ui primitives
+\u2502   \u2502   \u2502   \u251C\u2500\u2500 navbar.tsx   # Navigation with wallet connect
+\u2502   \u2502   \u2502   \u251C\u2500\u2500 invest-dialog.tsx  # Solana investment flow
+\u2502   \u2502   \u2502   \u2514\u2500\u2500 wallet-provider.tsx # Phantom wallet context
+\u2502   \u2502   \u251C\u2500\u2500 pages/           # Route pages
+\u2502   \u2502   \u2502   \u251C\u2500\u2500 home.tsx     # Landing page
+\u2502   \u2502   \u2502   \u251C\u2500\u2500 explore.tsx  # Creator marketplace
+\u2502   \u2502   \u2502   \u251C\u2500\u2500 creator-detail.tsx # Creator profile + invest
+\u2502   \u2502   \u2502   \u2514\u2500\u2500 trending.tsx # Top gainers
+\u2502   \u2502   \u2514\u2500\u2500 lib/             # Utilities & query client
+\u2502   \u2514\u2500\u2500 public/              # Static assets & creator images
+\u251C\u2500\u2500 server/                  # Express backend
+\u2502   \u251C\u2500\u2500 routes.ts            # API endpoints
+\u2502   \u251C\u2500\u2500 storage.ts           # Database CRUD layer
+\u2502   \u251C\u2500\u2500 seed.ts              # Creator seed data
+\u2502   \u251C\u2500\u2500 db.ts                # Drizzle + PostgreSQL connection
+\u2502   \u2514\u2500\u2500 github.ts            # GitHub integration
+\u251C\u2500\u2500 shared/
+\u2502   \u2514\u2500\u2500 schema.ts            # Drizzle models & Zod schemas
+\u2514\u2500\u2500 package.json
+\`\`\`
 
 ## Getting Started
 
+### Prerequisites
+
+- **Node.js** 18+
+- **PostgreSQL** database
+- **Phantom Wallet** browser extension (for investing)
+
+### Installation
+
 \`\`\`bash
+# Clone the repository
+git clone https://github.com/CreatorRIse/CreatorRise.git
+cd CreatorRise
+
 # Install dependencies
 npm install
 
-# Set up your PostgreSQL database
-# Add DATABASE_URL to your environment
+# Set up environment variables
+cp .env.example .env
+# Edit .env with your DATABASE_URL and SESSION_SECRET
 
 # Push database schema
 npm run db:push
 
-# Start development server
+# Start the development server
 npm run dev
 \`\`\`
 
+The app will be available at \`http://localhost:5000\`.
+
+## API Reference
+
+| Method | Endpoint | Description |
+|:-------|:---------|:------------|
+| \`GET\` | \`/api/creators\` | List all creators |
+| \`GET\` | \`/api/creators/:id\` | Get creator details |
+| \`GET\` | \`/api/creators/:id/price-history\` | Get price history for charts |
+| \`GET\` | \`/api/creators/:id/investments\` | Get investments for a creator |
+| \`POST\` | \`/api/investments\` | Create a new investment |
+| \`GET\` | \`/api/investments\` | List all investments |
+
 ## How It Works
 
-1. **Browse** creators on the Explore or Trending pages
-2. **Connect** your Phantom wallet
-3. **Invest** SOL in creator shares
-4. **Track** your investments and watch creator prices move
+1. **Browse** the marketplace to discover creators across YouTube, Kick, and Twitch
+2. **Analyze** real-time price charts, market cap, and performance metrics
+3. **Connect** your Phantom wallet with one click
+4. **Invest** SOL in creator shares \u2014 transactions are signed and settled on Solana mainnet
+5. **Track** your portfolio and watch creator prices move in real time
 
 ## Environment Variables
 
-| Variable | Description |
-|----------|-------------|
-| \`DATABASE_URL\` | PostgreSQL connection string |
-| \`SESSION_SECRET\` | Session encryption key |
+| Variable | Required | Description |
+|:---------|:---------|:------------|
+| \`DATABASE_URL\` | Yes | PostgreSQL connection string |
+| \`SESSION_SECRET\` | Yes | Session encryption key |
+
+## Contributing
+
+Contributions are welcome! Please read the [Contributing Guidelines](CONTRIBUTING.md) before submitting a pull request.
+
+1. Fork the repository
+2. Create your feature branch (\`git checkout -b feature/amazing-feature\`)
+3. Commit your changes (\`git commit -m 'Add amazing feature'\`)
+4. Push to the branch (\`git push origin feature/amazing-feature\`)
+5. Open a Pull Request
 
 ## License
 
-MIT
+Distributed under the MIT License. See [\`LICENSE\`](LICENSE) for details.
+
+## Disclaimer
+
+CreatorRise is a concept platform for demonstration purposes. Creator share prices are simulated. This is not financial advice. Always do your own research before making any investment decisions.
+
+---
+
+<div align="center">
+
+**Built with Solana**
+
+[Website](https://creatorrise.replit.app) &bull; [Twitter](https://x.com/CreatorRise_) &bull; [GitHub](https://github.com/CreatorRIse/CreatorRise)
+
+</div>
 `;
+}
+
+function generateLicense(): string {
+  const year = new Date().getFullYear();
+  return `MIT License
+
+Copyright (c) ${year} CreatorRise
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+`;
+}
+
+function generateContributing(): string {
+  const bt = "`";
+  const codeBlock = "```";
+  return [
+    "# Contributing to CreatorRise",
+    "",
+    "Thank you for your interest in contributing to CreatorRise! This document provides guidelines and instructions for contributing.",
+    "",
+    "## Code of Conduct",
+    "",
+    "By participating in this project, you agree to maintain a respectful and inclusive environment for everyone.",
+    "",
+    "## How to Contribute",
+    "",
+    "### Reporting Bugs",
+    "",
+    "1. Check the [Issues](https://github.com/CreatorRIse/CreatorRise/issues) page to see if the bug has already been reported",
+    "2. If not, create a new issue with:",
+    "   - A clear, descriptive title",
+    "   - Steps to reproduce the behavior",
+    "   - Expected vs actual behavior",
+    "   - Screenshots if applicable",
+    "   - Your environment (OS, browser, Node.js version)",
+    "",
+    "### Suggesting Features",
+    "",
+    "1. Check existing issues and discussions for similar suggestions",
+    `2. Open a new issue with the ${bt}feature request${bt} label`,
+    "3. Describe the feature and why it would be valuable",
+    "",
+    "### Pull Requests",
+    "",
+    `1. Fork the repository and create your branch from ${bt}main${bt}`,
+    `2. Install dependencies with ${bt}npm install${bt}`,
+    "3. Make your changes following the code style below",
+    "4. Test your changes thoroughly",
+    "5. Update documentation if needed",
+    "6. Submit a pull request with a clear description",
+    "",
+    "## Development Setup",
+    "",
+    `${codeBlock}bash`,
+    "# Clone your fork",
+    "git clone https://github.com/YOUR_USERNAME/CreatorRise.git",
+    "cd CreatorRise",
+    "",
+    "# Install dependencies",
+    "npm install",
+    "",
+    "# Set up your environment",
+    "cp .env.example .env",
+    "",
+    "# Start development",
+    "npm run dev",
+    codeBlock,
+    "",
+    "## Code Style",
+    "",
+    "- **TypeScript** for all source files",
+    "- **Functional components** with hooks in React",
+    "- **Tailwind CSS** for styling (no inline styles)",
+    "- **Descriptive variable names** over abbreviations",
+    "- **Small, focused commits** with clear messages",
+    "",
+    "## Project Structure",
+    "",
+    `- ${bt}client/src/pages/${bt} \u2014 Route-level page components`,
+    `- ${bt}client/src/components/${bt} \u2014 Reusable UI components`,
+    `- ${bt}server/${bt} \u2014 Express API routes and database logic`,
+    `- ${bt}shared/${bt} \u2014 Shared types and schemas`,
+    "",
+    "## Questions?",
+    "",
+    "Feel free to open an issue or reach out on [Twitter/X](https://x.com/CreatorRise_).",
+    "",
+  ].join("\n");
+}
+
+function generateGitignore(): string {
+  return [
+    "# Dependencies",
+    "node_modules/",
+    "",
+    "# Build output",
+    "dist/",
+    "build/",
+    "",
+    "# Environment",
+    ".env",
+    ".env.local",
+    ".env.production",
+    "",
+    "# IDE",
+    ".vscode/",
+    ".idea/",
+    "*.swp",
+    "*.swo",
+    "",
+    "# OS",
+    ".DS_Store",
+    "Thumbs.db",
+    "",
+    "# Cache",
+    ".cache/",
+    "*.tsbuildinfo",
+    "",
+    "# Logs",
+    "*.log",
+    "npm-debug.log*",
+    "",
+    "# Replit",
+    ".replit",
+    "replit.nix",
+    ".upm/",
+    ".config/",
+    "",
+  ].join("\n");
 }

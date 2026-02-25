@@ -33,6 +33,12 @@ MVP is fully built with:
 Clavicular, MrBeast, Adin Ross, JasonTheWeen, Kai Cenat, IShowSpeed (with generated profile images)
 Coming Soon: Pokimane, xQc, Valkyrae, Dream
 
+## GitHub Repository
+- **Repo**: https://github.com/CreatorRIse/CreatorRise
+- **Integration**: Uses Replit GitHub connector (`server/github.ts`) with @octokit/rest
+- **API**: `POST /api/github/create-repo` pushes all project files to GitHub, `GET /api/github/repo` checks repo status
+- **Links**: GitHub icon in navbar + footer link on home page
+
 ## API Endpoints
 - GET /api/creators - All creators
 - GET /api/creators/:id - Single creator
@@ -40,3 +46,5 @@ Coming Soon: Pokimane, xQc, Valkyrae, Dream
 - GET /api/creators/:id/investments - Investments for a creator
 - POST /api/investments - Create new investment
 - GET /api/investments - All investments
+- GET /api/github/repo - Check GitHub repo status
+- POST /api/github/create-repo - Create/update GitHub repo with all project files

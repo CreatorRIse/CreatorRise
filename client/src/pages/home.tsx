@@ -6,7 +6,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { CreatorCard } from "@/components/creator-card";
 import { StatsTicker } from "@/components/stats-ticker";
 import { TrendingUp, ArrowRight, Shield, Zap, BarChart3, Sparkles } from "lucide-react";
-import { SiX } from "react-icons/si";
+import { SiX, SiGithub } from "react-icons/si";
 import type { Creator } from "@shared/schema";
 
 function HeroSection() {
@@ -187,13 +187,23 @@ export default function Home() {
             </div>
             <div className="flex items-center gap-4">
               <a
+                href="https://github.com/CreatorRIse/CreatorRise"
+                target="_blank"
+                rel="noopener noreferrer"
+                data-testid="link-creatorrise-github"
+                className="flex items-center gap-2 text-sm font-medium text-foreground hover:text-primary transition-colors"
+              >
+                <SiGithub className="h-6 w-6" />
+                <span>GitHub</span>
+              </a>
+              <a
                 href="https://x.com/CreatorRise_"
                 target="_blank"
                 rel="noopener noreferrer"
                 data-testid="link-creatorrise-x"
                 className="flex items-center gap-2 text-sm font-medium text-foreground hover:text-primary transition-colors"
               >
-                <SiX className="h-4 w-4" />
+                <SiX className="h-6 w-6" />
                 <span>@CreatorRise_</span>
               </a>
             </div>
